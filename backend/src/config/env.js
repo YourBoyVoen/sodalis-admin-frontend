@@ -1,6 +1,14 @@
 import dotenv from 'dotenv';
 dotenv.config();
 
+const requiredEnv = (name) => {
+  const value = process.env[name];
+  if (!value?.trim()) {
+    throw new Error(`${name} must be set in the backend environment.`);
+  }
+  return value;
+};
+
 export const env = {
   port: Number(process.env.PORT) || 8000,
   host: process.env.HOST || '127.0.0.1',
@@ -10,12 +18,11 @@ export const env = {
   admin: {
     username: process.env.ADMIN_USERNAME || 'admin',
     email: process.env.ADMIN_EMAIL || 'admin@sodalis.id',
-    password: process.env.ADMIN_PASSWORD || 'SodalisSecure2026!',
-    totpSecret: process.env.ADMIN_TOTP_SECRET || 'JBSWY3DPEHPK3PXP',
+    password: requiredEnv('ADMIN_PASSWORD'),
   },
 
   jwt: {
-    secret: process.env.JWT_SECRET || 'sodalis-super-secure-production-jwt-token-secret-2026',
+    secret: requiredEnv('JWT_SECRET'),
     expiresIn: process.env.JWT_EXPIRES_IN || '24h',
   },
 

@@ -1,6 +1,8 @@
-# Sodalis Micro-Finance — Admin Underwriting Terminal (Backend API)
+# Sodalis Micro-Finance — Admin Underwriting Terminal (Backend API).
 
-Production-ready, highly secure **Express.js REST API Backend** architected for the **"Sodalis Micro-Finance — Admin Underwriting Terminal"**. This backend integrates seamlessly with an **existing Supabase PostgreSQL database** without modifying any schemas, providing real-time credit underwriting, 2FA MFA administrative authentication, Midtrans Snap payment gateway integration, local KYC file uploads, and compliance reporting (Excel & PDF).
+a
+
+Production-ready **Express.js REST API Backend** architected for the **"Sodalis Micro-Finance — Admin Underwriting Terminal"**. This backend integrates seamlessly with an **existing Supabase PostgreSQL database** without modifying any schemas, providing real-time credit underwriting, password-based administrative authentication, Midtrans Snap payment gateway integration, local KYC file uploads, and compliance reporting (Excel & PDF).
 
 ---
 
@@ -9,7 +11,7 @@ Production-ready, highly secure **Express.js REST API Backend** architected for 
 - **Runtime & Engine**: Node.js (v18+) with native ES Modules (`"type": "module"`).
 - **Web Framework**: Express.js with custom middleware pipeline, strict JSON payload size limits, and security headers.
 - **Database Client**: `@supabase/supabase-js` configured with `SUPABASE_SERVICE_ROLE_KEY` to securely bypass Row Level Security (RLS) policies for administrative operations.
-- **Admin Authentication**: Environment-based single-admin credentials (`ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_EMAIL`) backed by RFC 6238 TOTP Two-Factor Authentication (`otplib`, `qrcode`) and signed JWT session tokens (`jsonwebtoken`).
+- **Admin Authentication**: Environment-based single-admin credentials (`ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_EMAIL`) and signed JWT session tokens (`jsonwebtoken`).
 - **Payment & Disbursal Gateway**: `midtrans-client` (Snap Sandbox & Webhooks) for loan disbursement triggers and SHA-512 cryptographically verified callbacks.
 - **Document Pipeline**: `multer` storing KYC documents locally in `./public/uploads/kyc/` and served statically at `/uploads/kyc/`.
 - **Compliance & Audit**: Dual-layer immutable audit trail merging local `./logs/audit.jsonl` with real-time Supabase lifecycle events, each stamped with a deterministic SHA-256 integrity hash.
@@ -50,7 +52,6 @@ This backend **does not** create, alter, or migrate any database tables. It inte
 │   └── uploads/
 │       └── kyc/                  # Local KYC files uploaded via Multer
 ├── scripts/
-│   ├── generate-totp.js          # CLI helper generating TOTP secret & QR code
 │   └── test-api.js               # Comprehensive test suite
 └── src/
     ├── app.js                    # Express app initialization & route assembly
@@ -64,7 +65,7 @@ This backend **does not** create, alter, or migrate any database tables. It inte
     │   ├── errorHandler.js       # Centralized HTTP & Multer error handler
     │   └── upload.js             # Multer diskStorage with mime-type filter
     ├── routes/
-    │   ├── authRoutes.js         # TOTP setup, 2FA login, profile
+    │   ├── authRoutes.js         # Password login and profile
     │   ├── dashboardRoutes.js    # Liquidity, velocity, queue KPIs
     │   ├── userRoutes.js         # KYC review, document attachment, bulk actions
     │   ├── loanRoutes.js         # Credit underwriting, decisions & Midtrans trigger
@@ -82,42 +83,37 @@ This backend **does not** create, alter, or migrate any database tables. It inte
 ## 🚀 Setup & Installation
 
 ### 1. Install Dependencies
+
 ```bash
 npm install
 ```
 
 ### 2. Configure Environment Variables
+
 Copy `.env.example` to `.env` and fill in your Supabase and Midtrans credentials:
+
 ```bash
 cp .env.example .env
 ```
 
-| Key | Description | Default / Example |
-| :--- | :--- | :--- |
-| `PORT` | HTTP Server port | `8000` |
-| `NODE_ENV` | Environment mode | `development` / `production` |
-| `FRONTEND_URL` | React Vite frontend origin | `http://localhost:5173` |
-| `ADMIN_USERNAME` | Single Admin identifier | `admin` |
-| `ADMIN_EMAIL` | Single Admin email address | `admin@sodalis.id` |
-| `ADMIN_PASSWORD` | Single Admin password | `SodalisSecure2026!` |
-| `ADMIN_TOTP_SECRET` | 16-char Base32 TOTP secret | `BIXSEKSFIUECCJK6` |
-| `JWT_SECRET` | Secret key for JWT signing | `super-secret-key` |
-| `JWT_EXPIRES_IN` | Token expiration duration | `24h` |
-| `SUPABASE_URL` | Supabase project URL | `https://your-project.supabase.co` |
-| `SUPABASE_SERVICE_ROLE_KEY` | Service Role Key (bypasses RLS) | `ey...` |
-| `MIDTRANS_SERVER_KEY` | Midtrans Snap Server Key | `SB-Mid-server-...` |
-| `MIDTRANS_CLIENT_KEY` | Midtrans Client Key | `SB-Mid-client-...` |
-| `MIDTRANS_IS_PRODUCTION` | Production environment flag | `false` |
+| Key                         | Description                     | Setup                              |
+| :-------------------------- | :------------------------------ | :--------------------------------- |
+| `PORT`                      | HTTP Server port                | `8000`                             |
+| `NODE_ENV`                  | Environment mode                | `development` / `production`       |
+| `FRONTEND_URL`              | React Vite frontend origin      | `http://localhost:5173`            |
+| `ADMIN_USERNAME`            | Single Admin identifier         | `admin`                            |
+| `ADMIN_EMAIL`               | Single Admin email address      | `admin@sodalis.id`                 |
+| `ADMIN_PASSWORD` | Admin password | Set locally in `backend/.env`; never commit it |
+| `JWT_SECRET` | JWT signing secret | Set locally in `backend/.env`; never commit it |
+| `JWT_EXPIRES_IN`            | Token expiration duration       | `24h`                              |
+| `SUPABASE_URL`              | Supabase project URL            | `https://your-project.supabase.co` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Service Role Key (bypasses RLS) | `ey...`                            |
+| `MIDTRANS_SERVER_KEY`       | Midtrans Snap Server Key        | `SB-Mid-server-...`                |
+| `MIDTRANS_CLIENT_KEY`       | Midtrans Client Key             | `SB-Mid-client-...`                |
+| `MIDTRANS_IS_PRODUCTION`    | Production environment flag     | `false`                            |
 
-### 3. Generate TOTP Secret (Google Authenticator Setup)
-Run the built-in generator script to print a fresh Base32 secret and terminal QR code:
-```bash
-npm run generate-totp
-```
-1. Scan the displayed QR code with **Google Authenticator** or **Authy**.
-2. Copy the printed `ADMIN_TOTP_SECRET` value into your `.env` file.
+### 3. Start the Server
 
-### 4. Start the Server
 - **Development (with hot reload)**:
   ```bash
   npm run dev
@@ -131,20 +127,19 @@ npm run generate-totp
 
 ## 📡 API Specification & Reference
 
-### 🔐 1. Authentication & 2FA (`/api/v1/auth`)
+### 🔐 1. Authentication (`/api/v1/auth`)
 
-| Method | Endpoint | Auth | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/auth/totp-setup` | None | Returns Base32 secret and QR Code Data URL |
-| `POST` | `/api/v1/auth/login` | None | Validates `identifier`, `password`, and 6-digit `totpCode` (supports `000000` dev bypass) |
-| `GET` | `/api/v1/auth/me` | Bearer | Returns the authenticated admin identity |
+| Method | Endpoint             | Auth   | Description                                               |
+| :----- | :------------------- | :----- | :-------------------------------------------------------- |
+| `POST` | `/api/v1/auth/login` | None   | Validates `identifier` and `password`, then returns a JWT |
+| `GET`  | `/api/v1/auth/me`    | Bearer | Returns the authenticated admin identity                  |
 
 #### Login Request Body:
+
 ```json
 {
-  "identifier": "admin@sodalis.id",
-  "password": "SodalisSecure2026!",
-  "totpCode": "123456"
+  "identifier": "<ADMIN_USERNAME_OR_EMAIL>",
+  "password": "<ADMIN_PASSWORD>"
 }
 ```
 
@@ -152,9 +147,9 @@ npm run generate-totp
 
 ### 📊 2. Dashboard Analytics (`/api/v1/dashboard`)
 
-| Method | Endpoint | Auth | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/dashboard/summary` | Bearer | Underwriting KPIs (`totalDisbursedCapital`, `activeCapitalLiquidity`, `pendingActionQueue`), velocity breakdown, recent registrations |
+| Method | Endpoint                    | Auth   | Description                                                                                                                           |
+| :----- | :-------------------------- | :----- | :------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET`  | `/api/v1/dashboard/summary` | Bearer | Underwriting KPIs (`totalDisbursedCapital`, `activeCapitalLiquidity`, `pendingActionQueue`), velocity breakdown, recent registrations |
 
 - **Query Parameters**:
   - `range`: `7d` \| `30d` (default) \| `90d` \| `ytd`
@@ -163,15 +158,16 @@ npm run generate-totp
 
 ### 👥 3. User Management & KYC (`/api/v1/users`)
 
-| Method | Endpoint | Auth | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/users` | Bearer | List users with pagination and search (`?role=borrower\|investor&isVerified=true\|false&search=&page=1&limit=10`) |
-| `GET` | `/api/v1/users/:id` | Bearer | Fetch single user joined with `borrower_profiles` or `investor_profiles` |
-| `POST` | `/api/v1/users/:id/documents` | Bearer | Multer upload for KYC document (field: `document`), updates `users.kyc_document_path` |
-| `PATCH` | `/api/v1/users/:id/kyc-decision` | Bearer | Approve or reject user KYC. Updates `users.is_verified` and role profile |
-| `POST` | `/api/v1/users/bulk-kyc` | Bearer | Bulk approve/reject verification for an array of `userIds` |
+| Method  | Endpoint                         | Auth   | Description                                                                                                       |
+| :------ | :------------------------------- | :----- | :---------------------------------------------------------------------------------------------------------------- |
+| `GET`   | `/api/v1/users`                  | Bearer | List users with pagination and search (`?role=borrower\|investor&isVerified=true\|false&search=&page=1&limit=10`) |
+| `GET`   | `/api/v1/users/:id`              | Bearer | Fetch single user joined with `borrower_profiles` or `investor_profiles`                                          |
+| `POST`  | `/api/v1/users/:id/documents`    | Bearer | Multer upload for KYC document (field: `document`), updates `users.kyc_document_path`                             |
+| `PATCH` | `/api/v1/users/:id/kyc-decision` | Bearer | Approve or reject user KYC. Updates `users.is_verified` and role profile                                          |
+| `POST`  | `/api/v1/users/bulk-kyc`         | Bearer | Bulk approve/reject verification for an array of `userIds`                                                        |
 
 #### KYC Decision Body:
+
 ```json
 {
   "action": "APPROVE",
@@ -183,14 +179,15 @@ npm run generate-totp
 
 ### 💳 4. Loan Underwriting (`/api/v1/loans`)
 
-| Method | Endpoint | Auth | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/loans` | Bearer | Filtered loans list with underwriting KPIs (`pendingUnderwriting`, `approvedForDisbursal`, `flaggedHighRisk`) |
-| `GET` | `/api/v1/loans/:id` | Bearer | Loan record joined with borrower profile, installments, and investments |
-| `PATCH` | `/api/v1/loans/:id/decision` | Bearer | Underwriting decision (`APPROVE_DISBURSE`, `REQUEST_DOCS`, `REJECT`). Triggers Midtrans Snap on approval |
-| `POST` | `/api/v1/loans/bulk-decision` | Bearer | Bulk decision update across multiple `loanIds` |
+| Method  | Endpoint                      | Auth   | Description                                                                                                   |
+| :------ | :---------------------------- | :----- | :------------------------------------------------------------------------------------------------------------ |
+| `GET`   | `/api/v1/loans`               | Bearer | Filtered loans list with underwriting KPIs (`pendingUnderwriting`, `approvedForDisbursal`, `flaggedHighRisk`) |
+| `GET`   | `/api/v1/loans/:id`           | Bearer | Loan record joined with borrower profile, installments, and investments                                       |
+| `PATCH` | `/api/v1/loans/:id/decision`  | Bearer | Underwriting decision (`APPROVE_DISBURSE`, `REQUEST_DOCS`, `REJECT`). Triggers Midtrans Snap on approval      |
+| `POST`  | `/api/v1/loans/bulk-decision` | Bearer | Bulk decision update across multiple `loanIds`                                                                |
 
 #### Loan Decision Body:
+
 ```json
 {
   "action": "APPROVE_DISBURSE",
@@ -202,9 +199,9 @@ npm run generate-totp
 
 ### 📜 5. Audit Compliance Feed (`/api/v1/audit-logs`)
 
-| Method | Endpoint | Auth | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/audit-logs` | Bearer | Unified immutable audit log combining local `audit.jsonl` with Supabase historical events |
+| Method | Endpoint             | Auth   | Description                                                                               |
+| :----- | :------------------- | :----- | :---------------------------------------------------------------------------------------- |
+| `GET`  | `/api/v1/audit-logs` | Bearer | Unified immutable audit log combining local `audit.jsonl` with Supabase historical events |
 
 - Each audit log entry is accompanied by:
   - `integrityHash`: Deterministic SHA-256 string for compliance proof.
@@ -214,9 +211,9 @@ npm run generate-totp
 
 ### 📥 6. Report Export (`/api/v1/reports`)
 
-| Method | Endpoint | Auth | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/reports/export` | Bearer | Downloadable `.xlsx` (`exceljs`) or `.pdf` (`pdfkit`) stream directly from Supabase |
+| Method | Endpoint                 | Auth   | Description                                                                         |
+| :----- | :----------------------- | :----- | :---------------------------------------------------------------------------------- |
+| `GET`  | `/api/v1/reports/export` | Bearer | Downloadable `.xlsx` (`exceljs`) or `.pdf` (`pdfkit`) stream directly from Supabase |
 
 - **Query Parameters**:
   - `module`: `loans` \| `users` \| `audit_logs`
@@ -226,8 +223,8 @@ npm run generate-totp
 
 ### 🔔 7. Midtrans Webhook (`/api/v1/webhooks`)
 
-| Method | Endpoint | Auth | Description |
-| :--- | :--- | :--- | :--- |
+| Method | Endpoint                    | Auth   | Description                                                             |
+| :----- | :-------------------------- | :----- | :---------------------------------------------------------------------- |
 | `POST` | `/api/v1/webhooks/midtrans` | Public | Midtrans HTTP notification callback with SHA-512 signature verification |
 
 - Calculates: `SHA512(order_id + status_code + gross_amount + ServerKey)`
@@ -238,20 +235,21 @@ npm run generate-totp
 ## 🧪 Testing
 
 Run the included automated integration suite:
+
 ```bash
 node scripts/test-api.js
 ```
 
-All 9 integration tests cover:
+All 8 integration tests cover:
+
 1. Health check verification
-2. TOTP 2FA URI & QR Code generation
-3. Credential rejection on invalid passwords
-4. Administrative login with 2FA TOTP dev bypass
-5. Protected `/api/v1/auth/me` profile resolution
-6. Midtrans Webhook SHA-512 signature validation
-7. Unified compliance audit log generation
-8. Streaming Excel report export
-9. Streaming PDF report export
+2. Credential rejection on invalid passwords
+3. Administrative login with identifier and password
+4. Protected `/api/v1/auth/me` profile resolution
+5. Midtrans Webhook SHA-512 signature validation
+6. Unified compliance audit log generation
+7. Streaming Excel report export
+8. Streaming PDF report export
 
 ---
 
@@ -261,12 +259,12 @@ This project includes ready-to-use Postman files located in the [`postman/`](./p
 
 1. **`postman/Sodalis_Local.postman_environment.json`**:
    - Pre-configured with `baseUrl`: `http://localhost:8000/api/v1`
-   - Dev credentials: `admin@sodalis.id` / `000000` bypass
+   - Configure admin credentials in the backend `.env` file
    - Dynamic placeholders: `jwtToken`, `sampleUserId`, `sampleLoanId`, `midtransOrderId`
 
 2. **`postman/Sodalis_Admin_API.postman_collection.json`**:
    - Structured into 5 functional folders:
-     - `1. Auth & TOTP MFA` (Health, TOTP Setup, Login, Profile)
+     - `1. Authentication` (Health, Login, Profile)
      - `2. Operations Dashboard` (KPIs, 30d/7d/YTD summaries)
      - `3. Users & KYC Management` (List, Detail Dossier, Document upload, KYC Decisions, Bulk KYC)
      - `4. Loans & Midtrans Webhook` (List, Underwriting Dossier, Snap Disbursal Decisions, Webhook)
@@ -275,5 +273,3 @@ This project includes ready-to-use Postman files located in the [`postman/`](./p
 
 3. **`docs/API_Contract_Sodalis.txt`**:
    - Comprehensive plain-text specification for frontend React Vite developers, documenting exact request/response envelopes, field mappings, and ready-to-paste Axios client interceptors.
-
-

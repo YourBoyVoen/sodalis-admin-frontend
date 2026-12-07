@@ -5,7 +5,7 @@ import type { AdminUser } from "../types";
 type AuthContextValue = {
   admin: AdminUser | null;
   loading: boolean;
-  signIn: (identifier: string, password: string, totpCode: string) => Promise<void>;
+  signIn: (identifier: string, password: string) => Promise<void>;
   signOut: () => void;
 };
 
@@ -32,8 +32,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthContextValue>(() => ({
     admin,
     loading,
-    async signIn(identifier, password, totpCode) {
-      const result = await adminService.login(identifier, password, totpCode);
+    async signIn(identifier, password) {
+      const result = await adminService.login(identifier, password);
       sessionStorage.setItem("sodalis_access_token", result.accessToken);
       setAdmin(result.admin);
     },

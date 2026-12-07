@@ -12,7 +12,6 @@ app.listen(PORT, HOST, () => {
   console.log(` Environment              : ${env.nodeEnv}`);
   console.log(` Frontend URL             : ${env.frontendUrl}`);
   console.log(` Health Check Endpoint    : http://${HOST}:${PORT}/api/v1/health`);
-  console.log(` TOTP Setup Endpoint      : http://${HOST}:${PORT}/api/v1/auth/totp-setup`);
   console.log(` KYC Static Uploads       : http://${HOST}:${PORT}/uploads/kyc/`);
   console.log('='.repeat(65));
 });

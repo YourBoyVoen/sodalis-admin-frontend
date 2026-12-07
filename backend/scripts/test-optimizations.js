@@ -30,7 +30,6 @@ const runVerification = async () => {
       body: JSON.stringify({
         identifier: env.admin.username,
         password: env.admin.password,
-        totpCode: '000000',
       }),
     });
     const loginJson = await loginRes.json();

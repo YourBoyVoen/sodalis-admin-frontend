@@ -16,7 +16,7 @@ TABLE OF CONTENTS
 3. AUTHENTICATION & AUTHORIZATION HEADERS
 4. ENDPOINT SPECIFICATIONS
    4.1 SYSTEM HEALTH
-   4.2 AUTHENTICATION & TOTP 2FA
+   4.2 AUTHENTICATION
    4.3 OPERATIONS & UNDERWRITING DASHBOARD
    4.4 USER REGISTRATIONS & KYC INSPECTOR
    4.5 LOAN APPLICATIONS & MIDTRANS DISBURSEMENT
@@ -80,7 +80,6 @@ Authorization: Bearer <YOUR_SIGNED_JWT_TOKEN>
 
 Public Endpoints (No Bearer Token required):
 - GET  /api/v1/health
-- GET  /api/v1/auth/totp-setup
 - POST /api/v1/auth/login
 - POST /api/v1/webhooks/midtrans
 
@@ -102,41 +101,20 @@ Response 200 OK:
   "status": "healthy",
   "system": "Sodalis Micro-Finance Admin Underwriting Terminal API",
   "version": "1.0.0",
-  "timestamp": "2026-11-16T02:48:00.000Z",
+  "timestamp": "<ISO_TIMESTAMP>",
   "environment": "development"
 }
 
 --------------------------------------------------------------------------------
-4.2 AUTHENTICATION & TOTP 2FA
+4.2 AUTHENTICATION
 --------------------------------------------------------------------------------
-Endpoint 1: GET /api/v1/auth/totp-setup
-Description: Generates the TOTP Base32 secret and visual QR Code Data URL so
-             admin can pair with Google Authenticator or Authy.
-Headers: None
-Request Body: None
-
-Response 200 OK:
-{
-  "success": true,
-  "data": {
-    "issuer": "Sodalis Micro-Finance Admin",
-    "account": "admin@sodalis.id",
-    "totpSecret": "JBSWY3DPEHPK3PXP",
-    "qrCodeUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUh...",
-    "otpauthUri": "otpauth://totp/Sodalis%20Micro-Finance%20Admin:admin@sodalis.id?secret=JBSWY3DPEHPK3PXP&issuer=Sodalis%20Micro-Finance%20Admin"
-  }
-}
-
----
-Endpoint 2: POST /api/v1/auth/login
-Description: Authenticates single admin using username/email, password, and
-             time-based 6-digit TOTP code. In development, "000000" bypasses TOTP.
+Endpoint 1: POST /api/v1/auth/login
+Description: Authenticates the configured admin using username or email and password.
 Headers: Content-Type: application/json
 Request Body:
 {
-  "identifier": "admin@sodalis.id", // or "admin"
-  "password": "SodalisSecure2026!",
-  "totpCode": "000000"              // 6-digit code from Google Authenticator or 000000 in dev
+  "identifier": "<ADMIN_USERNAME_OR_EMAIL>",
+  "password": "<ADMIN_PASSWORD>"
 }
 
 Response 200 OK:
@@ -144,10 +122,10 @@ Response 200 OK:
   "success": true,
   "message": "Admin authentication successful.",
   "data": {
-    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "token": "<SIGNED_JWT_TOKEN>",
     "admin": {
-      "username": "admin",
-      "email": "admin@sodalis.id",
+      "username": "<ADMIN_USERNAME>",
+      "email": "<ADMIN_EMAIL>",
       "role": "admin",
       "terminal": "Sodalis Micro-Finance Underwriting Terminal"
     }
@@ -157,11 +135,11 @@ Response 200 OK:
 Response 401 Unauthorized:
 {
   "success": false,
-  "message": "Invalid administrative credentials." // or "Invalid 6-digit TOTP authentication code."
+  "message": "Invalid administrative credentials."
 }
 
 ---
-Endpoint 3: GET /api/v1/auth/me
+Endpoint 2: GET /api/v1/auth/me
 Description: Validates current session token and returns current admin context.
 Headers: Authorization: Bearer <TOKEN>
 Request Body: None
@@ -170,11 +148,11 @@ Response 200 OK:
 {
   "success": true,
   "data": {
-    "username": "admin",
-    "email": "admin@sodalis.id",
+    "username": "<ADMIN_USERNAME>",
+    "email": "<ADMIN_EMAIL>",
     "role": "admin",
     "terminal": "Sodalis Micro-Finance Underwriting Terminal",
-    "authTime": "2026-11-16T02:48:00.000Z"
+    "authTime": "<ISO_TIMESTAMP>"
   }
 }
 

@@ -9,8 +9,8 @@ const toLoan = (l: any): LoanApplication => ({ id: l.id, applicantName: l.borrow
 const toPage = <T, U>(r: BackendPage<T>, map: (v:T)=>U): ApiList<U> => ({ items: (r.items || []).map(map), total: r.pagination?.total ?? r.items?.length ?? 0, page: r.pagination?.page ?? 1, pageSize: r.pagination?.limit ?? 10 });
 
 export const adminService = {
-  async login(identifier: string, password: string, totpCode: string) {
-    const result = await apiRequest<{ token: string; admin: any }>(endpoints.login, { method: "POST", body: { identifier, password, totpCode } });
+  async login(identifier: string, password: string) {
+    const result = await apiRequest<{ token: string; admin: any }>(endpoints.login, { method: "POST", body: { identifier, password } });
     return { accessToken: result.token, admin: toAdmin(result.admin) };
   },
   async me() { return toAdmin(await apiRequest<any>(endpoints.me)); },

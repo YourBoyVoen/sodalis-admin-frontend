@@ -2,7 +2,6 @@
 export const endpoints = {
   login: "/auth/login",
   me: "/auth/me",
-  totpSetup: "/auth/totp-setup",
   dashboard: "/dashboard/summary",
   users: "/users",
   user: (id: string) => `/users/${encodeURIComponent(id)}`,
